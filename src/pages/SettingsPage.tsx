@@ -1,5 +1,7 @@
-import { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { BookOpen, CloudDownload, FilePlus2, KeyRound, NotebookPen, SlidersHorizontal, UserRound } from 'lucide-react';
+import { PageBar, SkinPicker } from '../components/ReaderChrome';
 import { redistillRulesDigest } from '../lib/api';
 import { createPackFromMarkdown } from '../lib/pack';
 import {
@@ -42,7 +44,25 @@ export function SettingsPage() {
   const [redistilling, setRedistilling] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const backupRef = useRef<HTMLInputElement>(null);
-  const tapCount = useRef(0);
+  const { hash } = useLocation();
+  useEffect(() => {
+    const section = document.getElementById(hash.slice(1));
+    if (section instanceof HTMLDetailsElement) {
+      section.open = true;
+      section.scrollIntoView({ block: 'start' });
+    }
+  }, [hash]);
+  useEffect(() => {
+    setDraft(api);
+  }, [api]);
+  useEffect(() => {
+    setNotes(activeSave?.characterNotes ?? '');
+  }, [activeSave?.id, activeSave?.characterNotes]);
+  useEffect(() => {
+    if (!msg || redistilling) return;
+    const timer = window.setTimeout(() => setMsg(''), 4500);
+    return () => window.clearTimeout(timer);
+  }, [msg, redistilling]);
 
   function saveApi() {
     setApi(draft);
@@ -151,25 +171,22 @@ export function SettingsPage() {
 
   return (
     <div className="page">
-      <header className="topbar">
-        <Link to="/" className="icon-btn" style={{ textDecoration: 'none' }}>
-          大厅
-        </Link>
-        <h1>设定</h1>
-        {activeSave ? (
-          <Link to="/play" className="icon-btn" style={{ textDecoration: 'none' }}>
-            对局
-          </Link>
-        ) : (
-          <span style={{ width: '2.4rem' }} />
+      <PageBar title="设定">
+        {activeSave && (
+          <Link to={activeSave.phase === 'setup' ? '/setup' : '/play'} className="text-btn">对局</Link>
         )}
-      </header>
+      </PageBar>
 
-      <div className="panel">
-        {msg ? <p className="muted">{msg}</p> : null}
+      <div className="panel settings">
+        {msg && <div role="status" className="toast">{msg}</div>}
+        <h2>阅读皮肤</h2>
+        <SkinPicker onChange={(theme) => {
+          setPrefsDraft((prev) => ({ ...prev, theme }));
+          setTheme(theme);
+        }} />
 
-        <div className="card">
-          <h3>游玩指南</h3>
+        <details className="card collapsible">
+          <summary><BookOpen />游玩指南</summary>
           <p className="muted" style={{ marginBottom: '0.65rem' }}>
             正式地址：
             <a
@@ -211,10 +228,10 @@ export function SettingsPage() {
           <p className="muted" style={{ marginBottom: 0 }}>
             手机可将页面「添加到主屏幕」，更像独立 App；链接也可发给朋友，每人用自己的 API。
           </p>
-        </div>
+        </details>
 
-        <div className="card">
-          <h3>API</h3>
+        <details className="card collapsible" id="api">
+          <summary><KeyRound />AI 接口</summary>
           <p className="muted">
             游玩需要使用你自己的 API（兼容 OpenAI 格式的接口均可）。
           </p>
@@ -263,43 +280,10 @@ export function SettingsPage() {
           <p className="muted" style={{ marginTop: '0.75rem', marginBottom: 0 }}>
             备注：存档与 API 都保存在本机浏览器。换手机/电脑接着玩时，请用页面最下方的「进度同步」。
           </p>
-        </div>
+        </details>
 
-        <div className="card">
-          <h3>外观</h3>
-          <p className="muted">
-            白天模式偏明亮留白；深夜模式深色毛玻璃。阅读区左右边距已加宽。
-          </p>
-          <div className="theme-picker">
-            <button
-              type="button"
-              className={`theme-card${prefsDraft.theme === 'day' ? ' active' : ''}`}
-              onClick={() => {
-                setPrefsDraft((p) => ({ ...p, theme: 'day' }));
-                setTheme('day');
-              }}
-            >
-              <div className="theme-swatch day" aria-hidden />
-              <strong>白天模式</strong>
-              <small>浅色背景 · 柔光氛围</small>
-            </button>
-            <button
-              type="button"
-              className={`theme-card${(prefsDraft.theme || 'night') === 'night' ? ' active' : ''}`}
-              onClick={() => {
-                setPrefsDraft((p) => ({ ...p, theme: 'night' }));
-                setTheme('night');
-              }}
-            >
-              <div className="theme-swatch night" aria-hidden />
-              <strong>深夜模式</strong>
-              <small>深色毛玻璃 · 柔光光斑</small>
-            </button>
-          </div>
-        </div>
-
-        <div className="card">
-          <h3>阅读偏好</h3>
+        <details className="card collapsible">
+          <summary><SlidersHorizontal />阅读偏好</summary>
           <p className="muted">
             影响叙述侧重点；优先级低于模拟器的玩法与每回合展示格式。改完请保存，下一回合起生效。
           </p>
@@ -342,10 +326,10 @@ export function SettingsPage() {
           <button type="button" className="btn btn-primary" onClick={savePrefs}>
             保存阅读偏好
           </button>
-        </div>
+        </details>
 
-        <div className="card">
-          <h3>导入模拟器</h3>
+        <details className="card collapsible" id="import">
+          <summary><FilePlus2 />导入模拟器</summary>
           <div className="field">
             <label>粘贴完整规则 Markdown</label>
             <textarea
@@ -378,6 +362,7 @@ export function SettingsPage() {
             >
               导入示例
             </button>
+            {packs.length > 0 && <Link className="btn" to="/new">新建对局</Link>}
             <input
               ref={fileRef}
               type="file"
@@ -418,12 +403,12 @@ export function SettingsPage() {
               </button>
             </div>
           ))}
-        </div>
+        </details>
 
         {activeSave ? (
           <details className="card collapsible">
-            <summary>角色写入（当前存档）</summary>
-            <p className="muted">默认折叠。可在此补充/修正人设，下一回合会带上。</p>
+            <summary><UserRound />角色写入</summary>
+            <p className="muted">当前存档：{activeSave.name}。人设修改从下一回合生效。</p>
             <div className="field">
               <label>写入内容</label>
               <textarea
@@ -438,7 +423,7 @@ export function SettingsPage() {
         ) : null}
 
         <details className="card collapsible">
-          <summary>高级 · 规则原文 / 精简卡</summary>
+          <summary><NotebookPen />规则原文 / 精简卡</summary>
           {activeSave ? (
             <>
               {activeSave.rulesDigest ? (
@@ -490,8 +475,8 @@ export function SettingsPage() {
           )}
         </details>
 
-        <div className="card">
-          <h3>进度同步</h3>
+        <details className="card collapsible" id="sync">
+          <summary><CloudDownload />进度同步</summary>
           <p className="muted">
             换设备时：在这边导出/复制 → 用微信等传到另一台 → 粘贴后合并导入。不必两边同时打开。
           </p>
@@ -585,21 +570,7 @@ export function SettingsPage() {
               ))}
             </details>
           ) : null}
-        </div>
-
-        <p
-          className="muted"
-          style={{ textAlign: 'center', marginTop: '1.5rem' }}
-          onClick={() => {
-            tapCount.current += 1;
-            if (tapCount.current >= 5) {
-              tapCount.current = 0;
-              setMsg('版本 0.3.0 · 本地 PWA');
-            }
-          }}
-        >
-          v0.3.0
-        </p>
+        </details>
       </div>
     </div>
   );

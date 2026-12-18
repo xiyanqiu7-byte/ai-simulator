@@ -121,14 +121,19 @@ function ChapterHead({
   packTitle?: string;
 }) {
   const isStreaming = turn.id.startsWith('stream-');
-  const round = `第${turn.index}回合`;
-  const name = (packTitle || '').trim();
-  const heading =
-    isStreaming || !name ? round : `${name} · ${round}`;
+  const round = turn.index === 0 ? '序章' : `第 ${turn.index} 回`;
+  const title = isStreaming || turn.title === '本回合' ? packTitle : turn.title;
+  const number = String(turn.index).padStart(2, '0');
 
   return (
     <header className="chapter-head">
-      <h2>{heading}</h2>
+      <div className="ticket" aria-hidden="true">
+        <span>故事票根</span>
+        <i>№ {number.padStart(5, '0')}</i>
+      </div>
+      <div className="chapter-number" aria-hidden="true">{number}.</div>
+      <div className="kicker">{round}{turn.timeLabel && ` · ${turn.timeLabel}`}</div>
+      <h2>{title || round}</h2>
     </header>
   );
 }
@@ -146,9 +151,11 @@ export const Stage = forwardRef<
       {turn ? (
         <>
           <ChapterHead turn={turn} packTitle={packTitle} />
-          {turn.blocks.map((b, i) => (
-            <BlockView key={i} block={b} />
-          ))}
+          <article className="prose">
+            {turn.blocks.map((b, i) => (
+              <BlockView key={i} block={b} />
+            ))}
+          </article>
           {turn.playerChoice ? (
             <div className="block block-system">
               你的选择：{turn.playerChoice.label}

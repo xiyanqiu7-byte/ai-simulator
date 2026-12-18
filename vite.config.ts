@@ -16,9 +16,9 @@ export default defineConfig({
       manifest: {
         name: '模拟器阅读器',
         short_name: '模拟器',
-        description: 'AI 文字模拟器 · 手机优先暗夜阅读器',
-        theme_color: '#0c0c0f',
-        background_color: '#0c0c0f',
+        description: 'AI 文字模拟器 · 电影夜景与纸本小说双主题阅读器',
+        theme_color: '#101a29',
+        background_color: '#101a29',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',

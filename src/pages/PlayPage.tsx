@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { ChevronLeft, List, Settings2 } from 'lucide-react';
 import { ActionBar } from '../components/ActionBar';
+import { ReaderAppearance } from '../components/ReaderChrome';
 import { Stage } from '../components/Stage';
 import { TurnSheet } from '../components/TurnSheet';
 import {
@@ -49,7 +51,7 @@ function writeDraft(draft: ActionDraft | null) {
 }
 
 export function PlayPage() {
-  const { activeSave, persistSave, api, packs, updatePack, prefs, setTheme } =
+  const { activeSave, persistSave, api, packs, updatePack } =
     useStore();
   const nav = useNavigate();
   const [viewIndex, setViewIndex] = useState<number | null>(null);
@@ -63,8 +65,6 @@ export function PlayPage() {
   const [customDraft, setCustomDraft] = useState('');
   const [retryInstruction, setRetryInstruction] = useState<string | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const userCollapsedRef = useRef(false);
-  const scrolledTurnRef = useRef<string | null>(null);
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
   const proseRafRef = useRef<number | null>(null);
   const prosePendingRef = useRef('');
@@ -76,11 +76,6 @@ export function PlayPage() {
     setError('');
     setStreamChars(0);
     setStreamDraft(null);
-  }
-
-  function scrollStageToTop() {
-    const el = stageRef.current;
-    if (el) el.scrollTop = 0;
   }
 
   function setCustomDraftPersist(text: string, extra?: Partial<ActionDraft>) {
@@ -212,24 +207,10 @@ export function PlayPage() {
     }
   }, [activeSave?.id]);
 
-  // 换章后滚到标题（只滚一次，避免和用户下滑抢位置）
+  // 流式草稿与正式章节共用序号，读到一半时完成生成也不会跳回章首。
   useEffect(() => {
-    if (loading) return;
-    const id = currentTurn?.id;
-    if (!id) return;
-    if (loadingLabel.includes('选项')) return;
-    if (scrolledTurnRef.current === id) return;
-    scrolledTurnRef.current = id;
-    userCollapsedRef.current = false;
-    setActionsExpanded(false);
-    scrollStageToTop();
-    const t = window.setTimeout(scrollStageToTop, 32);
-    return () => window.clearTimeout(t);
-  }, [currentTurn?.id, loading, loadingLabel]);
-
-  useEffect(() => {
-    if (loading) setActionsExpanded(false);
-  }, [loading]);
+    if (viewingHistory) setActionsExpanded(false);
+  }, [viewingHistory]);
 
   if (!activeSave) return null;
 
@@ -240,14 +221,10 @@ export function PlayPage() {
     (activeSave.phase === 'playing' || activeSave.phase === 'prologue');
 
   function toggleActions() {
-    setActionsExpanded((prev) => {
-      if (prev) {
-        userCollapsedRef.current = true;
-        return false;
-      }
-      userCollapsedRef.current = false;
-      return true;
-    });
+    const el = stageRef.current;
+    const atEnd = el && el.scrollHeight - el.clientHeight - el.scrollTop < 20;
+    setActionsExpanded((prev) => !prev);
+    if (atEnd) window.requestAnimationFrame(() => { el.scrollTop = el.scrollHeight; });
   }
 
   async function runGeneration(
@@ -328,9 +305,6 @@ export function PlayPage() {
         });
       };
 
-      scrolledTurnRef.current = `stream-${nextIndex}`;
-      scrollStageToTop();
-
       const raw = await generateTurn(api, working, instruction, {
         onProse: applyProse,
       });
@@ -350,7 +324,6 @@ export function PlayPage() {
         ),
         updatedAt: Date.now(),
       };
-      scrolledTurnRef.current = null;
       setStreamDraft(null);
       persistSave(next);
       setViewIndex(turn.index);
@@ -509,42 +482,34 @@ export function PlayPage() {
   return (
     <div className="page page-play">
       <header className="topbar">
-        <div className="topbar-left">
-          <Link to="/" className="icon-btn" style={{ textDecoration: 'none' }}>
-            大厅
+        <div className="tools">
+          <Link to="/" className="icon-btn" aria-label="返回书架" title="书架">
+            <ChevronLeft />
           </Link>
           <button
             type="button"
             className="icon-btn"
+            aria-label="回合目录"
+            title="回合目录"
+            disabled={loading}
             onClick={() => setSheetOpen(true)}
           >
-            回合
+            <List />
           </button>
         </div>
         <h1>
           {activeSave.name}
-          {displayTurn ? ` · ${displayTurn.index}` : ''}
         </h1>
-        <div className="topbar-right">
-          <button
-            type="button"
-            className="icon-btn"
-            title={(prefs.theme || 'night') === 'night' ? '切换白天模式' : '切换深夜模式'}
-            aria-label="切换主题"
-            onClick={() =>
-              setTheme((prefs.theme || 'night') === 'night' ? 'day' : 'night')
-            }
-          >
-            {(prefs.theme || 'night') === 'night' ? '昼' : '夜'}
-          </button>
-          <Link to="/settings" className="icon-btn" style={{ textDecoration: 'none' }}>
-            设定
+        <div className="tools">
+          <ReaderAppearance />
+          <Link to="/settings" className="icon-btn" aria-label="设定" title="设定">
+            <Settings2 />
           </Link>
         </div>
       </header>
 
       <Stage
-        key={streamDraft ? streamDraft.id : (currentTurn?.id ?? 'empty')}
+        key={`${activeSave.id}-${displayTurn?.index ?? 'empty'}`}
         ref={stageRef}
         turn={displayTurn}
         packTitle={activeSave.packTitle}

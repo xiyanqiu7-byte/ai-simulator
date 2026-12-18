@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react';
+import { X } from 'lucide-react';
 import type { Turn } from '../types';
 
 export function TurnSheet({
@@ -13,22 +15,20 @@ export function TurnSheet({
   onClose: () => void;
   onSelect: (index: number) => void;
 }) {
-  if (!open) return null;
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (open) dialog.current?.showModal();
+    else dialog.current?.close();
+  }, [open]);
 
   return (
-    <div
-      className="sheet-backdrop"
-      role="presentation"
-      onClick={onClose}
-    >
-      <div
-        className="sheet"
-        role="dialog"
-        aria-label="回合目录"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="sheet-handle" />
-        <h3>回合目录</h3>
+    <dialog ref={dialog} className="sheet" aria-label="回合目录" onCancel={onClose}
+      onClick={(e) => { if (e.target === dialog.current) onClose(); }}>
+      <div className="sheet-inner">
+        <div className="section-title">
+          <h2>回合目录</h2>
+          <button type="button" className="icon-btn" aria-label="关闭目录" onClick={onClose}><X /></button>
+        </div>
         <div className="sheet-list">
           {turns.length === 0 ? (
             <p className="empty">还没有回合</p>
@@ -44,7 +44,7 @@ export function TurnSheet({
                 }}
               >
                 <div className="t">
-                  第 {t.index} 回合 · {t.title}
+                  {t.index === 0 ? '序章' : `第 ${t.index} 回`} · {t.title}
                 </div>
                 <div className="s">
                   {t.timeLabel || t.phase || t.summary.slice(0, 40)}
@@ -54,6 +54,6 @@ export function TurnSheet({
           )}
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

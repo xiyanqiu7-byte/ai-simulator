@@ -1,89 +1,96 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, BookOpen, ChevronRight, CloudDownload, FilePlus2, KeyRound, Plus, Settings2, Trash2 } from 'lucide-react';
+import { ThemeToggle } from '../components/ReaderChrome';
 import { useStore } from '../store';
+import type { SaveGame } from '../types';
+
+function position(save: SaveGame) {
+  if (save.phase === 'setup') return '填写设定中';
+  if (save.phase === 'prologue') return '待确认前置剧情';
+  return `第 ${save.turns.at(-1)?.index ?? 0} 回`;
+}
 
 export function HomePage() {
-  const { saves, packs, selectSave, removeSave } = useStore();
+  const { api, saves, packs, selectSave, removeSave } = useStore();
   const nav = useNavigate();
+  const [editing, setEditing] = useState(false);
+  const ordered = [...saves].sort((a, b) => b.updatedAt - a.updatedAt);
+  const recent = ordered[0];
+  function open(save: SaveGame) {
+    selectSave(save.id);
+    nav(save.phase === 'setup' ? '/setup' : '/play');
+  }
 
   return (
     <div className="page page-home">
-      <header className="topbar">
-        <span style={{ width: '2.4rem' }} />
-        <h1>模拟器阅读器</h1>
-        <Link to="/settings" className="icon-btn" style={{ textDecoration: 'none' }}>
-          设定
-        </Link>
+      <header className="home-head">
+        <h1><BookOpen />模拟器阅读器</h1>
+        <div className="tools">
+          <ThemeToggle />
+          <Link to="/settings" className="icon-btn" aria-label="设定" title="设定"><Settings2 /></Link>
+        </div>
       </header>
 
-      <div className="home-hero">
-        <h2>暗夜剧场</h2>
-        <p className="muted">导入模拟器 · 回合阅读 · 选项推进</p>
-        <div className="row-actions" style={{ justifyContent: 'center' }}>
-          <Link to="/new" className="btn btn-primary" style={{ textDecoration: 'none' }}>
-            新建对局
-          </Link>
-          <Link to="/settings" className="btn" style={{ textDecoration: 'none' }}>
-            导入 / API
-          </Link>
+      <section className="home-hero">
+        <div className="hero-copy">
+          <div className="kicker">{recent ? `上次读到 · ${position(recent)}` : '序章'}</div>
+          <h2>{recent?.name ?? '故事的第一页'}</h2>
+          {recent ? (
+            <button className="btn btn-primary" onClick={() => open(recent)}>
+              {recent.phase === 'setup' ? '继续设定' : '继续阅读'}<ArrowRight />
+            </button>
+          ) : (
+            <Link className="btn btn-primary" to={packs.length ? '/new' : '/settings#import'}>
+              {packs.length ? '新建对局' : '导入模拟器'}<ArrowRight />
+            </Link>
+          )}
         </div>
-        {packs.length === 0 ? (
-          <p className="muted" style={{ marginTop: '1rem' }}>
-            还没有模拟器，先去设定页粘贴规则文本。
-          </p>
-        ) : (
-          <p className="muted" style={{ marginTop: '1rem' }}>
-            已导入 {packs.length} 个模拟器
-          </p>
-        )}
-      </div>
-
-      <div className="panel">
-        <h3 style={{ margin: '0 0 0.65rem', fontSize: '0.95rem' }}>存档</h3>
-        {saves.length === 0 ? (
-          <div className="empty">暂无存档</div>
-        ) : (
-          saves.map((s) => (
-            <div key={s.id} className="card">
-              <button
-                type="button"
-                className="save-item"
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  padding: 0,
-                  cursor: 'pointer',
-                  color: 'inherit',
-                }}
-                onClick={() => {
-                  selectSave(s.id);
-                  nav(s.phase === 'setup' ? '/setup' : '/play');
-                }}
-              >
-                <strong>{s.name}</strong>
-                <span className="muted">
-                  {s.packTitle} ·{' '}
-                  {s.phase === 'playing'
-                    ? `第 ${s.turns.length} 回合`
-                    : s.phase === 'prologue'
-                      ? '待确认前置'
-                      : '填写设定中'}
-                </span>
-              </button>
-              <div className="row-actions">
-                <button
-                  type="button"
-                  className="btn btn-danger"
+      </section>
+      <main>
+        <div className="section-title">
+          <h2>{recent ? '我的书架' : '阅读准备'}</h2>
+          <div className="tools">
+            {recent && <button className="text-btn" onClick={() => setEditing(!editing)}>
+              {editing ? '完成' : '管理'}
+            </button>}
+            {(recent || packs.length > 0) && (
+              <Link to="/new" className="text-btn"><Plus size={16} />新建对局</Link>
+            )}
+          </div>
+        </div>
+        {recent && (
+          <div className="library">
+            {ordered.map((s, i) => (
+              <div className="volume" key={s.id}>
+                <button className="save-item" onClick={() => open(s)}>
+                  <span className={`cover cover-${i % 4}`} aria-hidden="true" />
+                  <span className="book-copy">
+                    <strong>{s.name}</strong>
+                    <span>{s.packTitle}</span>
+                    <small>{position(s)}</small>
+                  </span>
+                </button>
+                {editing && <button className="icon-btn danger" aria-label={`删除存档 ${s.name}`}
                   onClick={() => {
                     if (confirm(`删除存档「${s.name}」？`)) removeSave(s.id);
-                  }}
-                >
-                  删除
-                </button>
+                  }}><Trash2 /></button>}
               </div>
-            </div>
-          ))
+            ))}
+          </div>
         )}
-      </div>
+        <nav className="quick-links" aria-label="书架工具">
+          <Link to="/settings#api">
+            <KeyRound /><span>AI 接口<small>{api.apiKey ? api.model : '配置生成故事的模型与密钥'}</small></span><ChevronRight />
+          </Link>
+          <Link to="/settings#import">
+            <FilePlus2 /><span>模拟器管理<small>{packs.length ? `已导入 ${packs.length} 个模拟器` : '粘贴玩法、上传文件或试用示例'}</small></span><ChevronRight />
+          </Link>
+          <Link to="/settings#sync">
+            <CloudDownload /><span>进度同步<small>备份或导入其他设备的存档</small></span><ChevronRight />
+          </Link>
+        </nav>
+      </main>
     </div>
   );
 }

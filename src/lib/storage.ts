@@ -74,7 +74,7 @@ export function applyUiTheme(theme: 'day' | 'night') {
   root.style.colorScheme = theme === 'day' ? 'light' : 'dark';
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute('content', theme === 'day' ? '#f4f6fb' : '#07070a');
+    meta.setAttribute('content', theme === 'day' ? '#faf6ee' : '#101a29');
   }
 }
 

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ArrowUp, ChevronDown, ChevronRight, ChevronUp, PenLine, RefreshCw } from 'lucide-react';
 import type { TurnOption } from '../types';
 
 export function ActionBar({
@@ -35,13 +36,10 @@ export function ActionBar({
           className="action-peek"
           onClick={onToggle}
           aria-label="展开选项"
+          aria-expanded={false}
+          disabled={disabled}
         >
-          <span className="action-peek-bar" />
-          <span className="action-peek-label">
-            选项
-            {options.length > 0 ? ` · ${options.length}` : ''}
-            {customValue.trim() ? ' · 有草稿' : ''}
-          </span>
+          {customValue.trim() ? '继续写下我的行动' : '选择我的行动'}<ChevronUp size={17} />
         </button>
       </div>
     );
@@ -54,8 +52,9 @@ export function ActionBar({
         className="action-collapse"
         onClick={onToggle}
         aria-label="收起选项"
+        aria-expanded="true"
       >
-        <span className="action-peek-bar" />
+        这一刻，我想 <ChevronDown size={16} />
       </button>
 
       {options.length > 0 ? (
@@ -69,7 +68,8 @@ export function ActionBar({
               onClick={() => void onChoose(opt)}
             >
               <span className="key">{opt.key}</span>
-              {opt.text}
+              <span>{opt.text}</span>
+              <ChevronRight size={16} />
             </button>
           ))}
         </div>
@@ -81,14 +81,14 @@ export function ActionBar({
       )}
 
       {showRegen && onRegenOptions ? (
-        <div className="row-actions" style={{ marginBottom: '0.55rem' }}>
+        <div className="regen-row">
           <button
             type="button"
-            className="btn btn-ghost"
+            className="text-btn"
             disabled={disabled || sending}
             onClick={onRegenOptions}
           >
-            重新生成选项
+            <RefreshCw size={14} />重新生成选项
           </button>
         </div>
       ) : null}
@@ -110,22 +110,28 @@ export function ActionBar({
           })();
         }}
       >
-        <input
+        <PenLine size={17} />
+        <textarea
+          rows={1}
           value={customValue}
+          aria-label="自定义行动"
           onChange={(e) => onCustomChange(e.target.value)}
-          placeholder="自定义行动…"
+          placeholder="写下我的行动…"
           disabled={disabled || sending}
-          enterKeyHint="send"
-          onFocus={() => {
-            if (!expanded) onToggle();
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              e.currentTarget.form?.requestSubmit();
+            }
           }}
         />
         <button
           type="submit"
-          className="btn btn-primary"
+          className="send"
+          aria-label="发送"
           disabled={disabled || sending || !customValue.trim()}
         >
-          发送
+          <ArrowUp size={18} />
         </button>
       </form>
     </div>

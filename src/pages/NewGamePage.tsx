@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, Check, Copy, Plus } from 'lucide-react';
+import { PageBar } from '../components/ReaderChrome';
 import {
   ensureRulesDigest,
   formatChatTiming,
@@ -46,18 +48,10 @@ export function NewGamePage() {
   if (packs.length === 0) {
     return (
       <div className="page">
-        <header className="topbar">
-          <Link to="/" className="icon-btn" style={{ textDecoration: 'none' }}>
-            大厅
-          </Link>
-          <h1>新建对局</h1>
-          <span style={{ width: '2.4rem' }} />
-        </header>
+        <PageBar title="新建对局" />
         <div className="empty">
           <p>请先在设定页导入模拟器规则。</p>
-          <Link to="/settings" className="btn btn-primary" style={{ textDecoration: 'none' }}>
-            去设定
-          </Link>
+          <Link to="/settings#import" className="btn btn-primary">导入模拟器</Link>
         </div>
       </div>
     );
@@ -65,38 +59,36 @@ export function NewGamePage() {
 
   return (
     <div className="page">
-      <header className="topbar">
-        <Link to="/" className="icon-btn" style={{ textDecoration: 'none' }}>
-          大厅
-        </Link>
-        <h1>新建对局</h1>
-        <span style={{ width: '2.4rem' }} />
-      </header>
-      <div className="panel">
-        <div className="field">
-          <label>选择模拟器</label>
-          <select value={packId} onChange={(e) => setPackId(e.target.value)}>
-            {packs.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.title}
-                {p.setupMode === 'guided' ? '（AI 引导开局）' : ''}
-              </option>
-            ))}
-          </select>
+      <PageBar title="新建对局" />
+      <div className="panel setup">
+        <div className="section-title">
+          <h2>选择模拟器</h2>
+          <Link to="/settings#import" className="text-btn"><Plus size={16} />导入</Link>
         </div>
-        {pack?.setupMode === 'guided' ? (
-          <p className="muted">此模拟器由 AI 按规则引导开局，无需预先填完整人设。</p>
-        ) : null}
+        <div className="pack-list">
+          {packs.map((p, i) => (
+            <button key={p.id} className="save-item" aria-pressed={packId === p.id}
+              onClick={() => setPackId(p.id)}>
+              <span className={`cover cover-${i % 4}`} aria-hidden="true" />
+              <span className="book-copy">
+                <strong>{p.title}</strong>
+                <small>{p.setupMode === 'guided' ? 'AI 引导开局' : '填写角色设定'}</small>
+              </span>
+              {packId === p.id && <Check />}
+            </button>
+          ))}
+        </div>
         <div className="field">
-          <label>存档名称</label>
+          <label htmlFor="save-name">存档名称</label>
           <input
+            id="save-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={pack ? `${pack.title} · 新存档` : ''}
           />
         </div>
         <button type="button" className="btn btn-primary" onClick={start} disabled={!pack}>
-          {pack?.setupMode === 'guided' ? '进入开局' : '填写角色设定'}
+          {pack?.setupMode === 'guided' ? '进入开局' : '填写角色设定'}<ArrowRight />
         </button>
       </div>
     </div>
@@ -212,21 +204,20 @@ export function SetupPage() {
 
   return (
     <div className="page">
-      <header className="topbar">
-        <Link to="/" className="icon-btn" style={{ textDecoration: 'none' }}>
-          大厅
-        </Link>
-        <h1>{isGuided ? '开局' : '角色设定'}</h1>
-        <span style={{ width: '2.4rem' }} />
-      </header>
-      <div className="panel">
-        <p className="muted">{activeSave.packTitle}</p>
+      <PageBar title={isGuided ? '开局' : '角色设定'} />
+      <div className="panel setup">
+        <div className="opening">
+          <span className="kicker">序章</span>
+          <h2>{activeSave.packTitle}</h2>
+        </div>
+        {!api.apiKey.trim() && (
+          <Link className="text-btn" to="/settings#api">开局前请先配置 AI 接口 <ArrowRight size={16} /></Link>
+        )}
 
         {isGuided ? (
           <>
             <p className="muted" style={{ marginBottom: '0.65rem' }}>
-              本模拟器由 AI 按规则引导开局（欢迎 / 语言 /「开始游戏」/ 设定面板等），无需预先填完整人设。
-              用底部选项或自定义输入推进即可。
+              由 AI 按故事设定引导开局。你也可以先写下想让它知道的事。
             </p>
             {template ? (
               <details className="card collapsible" style={{ marginBottom: '0.75rem' }}>
@@ -267,10 +258,6 @@ export function SetupPage() {
           </>
         ) : (
           <>
-            <p className="muted" style={{ marginBottom: '0.65rem' }}>
-              上方是填写提纲（整段）。点一下复制，贴到下方大框里写。
-              若有【请选择】A/B/C/D，也在「我的选择：」后面写上即可。
-            </p>
             {template ? (
               <button
                 type="button"
@@ -279,7 +266,7 @@ export function SetupPage() {
                 title="点击复制"
               >
                 <div className="fill-template-hint">
-                  {copied ? '已复制' : '点击复制提纲'}
+                  <Copy size={16} />{copied ? '已复制，粘贴到下方填写' : '复制角色提纲'}
                 </div>
                 <pre>{template}</pre>
               </button>
@@ -287,8 +274,9 @@ export function SetupPage() {
               <p className="muted">未识别到提纲，可直接在下方自由填写。</p>
             )}
             <div className="field" style={{ marginTop: '1rem' }}>
-              <label>你的设定（一整段）</label>
+              <label htmlFor="notes">你的设定</label>
               <textarea
+                id="notes"
                 className="fill-area"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
