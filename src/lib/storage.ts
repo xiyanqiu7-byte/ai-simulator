@@ -12,7 +12,7 @@ import {
   STORAGE_KEYS,
 } from '../types';
 import { analyzePackRules, inferPackTitle } from './pack';
-import { withCovers } from './covers';
+import { assignMissingCovers } from './covers';
 
 function readJson<T>(key: string, fallback: T): T {
   try {
@@ -147,7 +147,7 @@ export function loadSaves(): SaveGame[] {
     dirty = true;
     return normalizeSave(s);
   });
-  withCovers(migrated);
+  assignMissingCovers(migrated);
   if (dirty) saveSaves(migrated);
   return migrated;
 }
@@ -282,7 +282,7 @@ export function applyFullBackup(
     for (const s of savesIn) {
       const prev = saveMap.get(s.id);
       if (!prev || (s.updatedAt || 0) >= (prev.updatedAt || 0)) {
-        saveMap.set(s.id, s);
+        saveMap.set(s.id, { ...s, coverId: s.coverId ?? prev?.coverId });
       }
     }
     const merged = [...saveMap.values()].sort(

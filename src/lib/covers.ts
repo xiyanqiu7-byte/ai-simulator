@@ -15,9 +15,7 @@ export const covers = [
   { id: 'whale', title: '云端之鲸', match: /鲸|云|天空|飞行/ },
 ];
 
-export function pickCover(title: string, used = new Set<string>()) {
-  const available = covers.filter(c => !used.has(c.id));
-  const pool = available.length ? available : covers;
+export function pickCover(title: string, pool = covers) {
   const match = pool.find(c => c.match.test(title));
   if (match) return match.id;
   let hash = 0;
@@ -26,16 +24,19 @@ export function pickCover(title: string, used = new Set<string>()) {
 }
 
 // Older backups have no artwork. Assign by creation order, never reading order.
-export function withCovers(saves: SaveGame[]) {
-  const used = new Set<string>();
-  const missing = saves.filter(s => {
-    if (!covers.some(c => c.id === s.coverId)) return true;
-    used.add(s.coverId!);
-    return false;
-  });
-  for (const save of missing.sort((a, b) => a.createdAt - b.createdAt)) {
-    save.coverId = pickCover(`${save.name} ${save.packTitle}`, used);
-    used.add(save.coverId);
+export function assignMissingCovers(saves: SaveGame[]) {
+  const counts = new Map(covers.map(c => [c.id, 0]));
+  const missing: SaveGame[] = [];
+  for (const save of saves) {
+    const id = save.coverId;
+    if (id && counts.has(id)) counts.set(id, (counts.get(id) ?? 0) + 1);
+    else missing.push(save);
   }
-  return saves;
+  for (const save of missing.sort((a, b) => a.createdAt - b.createdAt)) {
+    // Keep rotating the art even if the shelf has more books than covers.
+    const min = Math.min(...counts.values());
+    const pool = covers.filter(c => counts.get(c.id) === min);
+    save.coverId = pickCover(`${save.name} ${save.packTitle}`, pool);
+    counts.set(save.coverId, min + 1);
+  }
 }

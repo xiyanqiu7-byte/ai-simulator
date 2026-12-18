@@ -377,6 +377,11 @@ textarea { resize: vertical; }
       radial-gradient(ellipse at left 80%,var(--shade),transparent 64%),
       linear-gradient(0deg,var(--shade) 0%,transparent 57%);
   }
+  .has-books::before {
+    background:
+      radial-gradient(ellipse at left 58%,var(--shade),transparent 72%),
+      linear-gradient(0deg,var(--shade),transparent 55%);
+  }
   .hero-copy { width: 100%; }
   .home-hero h2 { font-size: 29px; margin: 5px 0 18px; }
   .home-hero .kicker { color: var(--text); }
