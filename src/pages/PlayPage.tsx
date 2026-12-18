@@ -212,6 +212,12 @@ export function PlayPage() {
     if (viewingHistory) setActionsExpanded(false);
   }, [viewingHistory]);
 
+  useEffect(() => {
+    if (!error || loading) return;
+    const el = stageRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [error, loading]);
+
   if (!activeSave) return null;
 
   const isPrologue = activeSave.phase === 'prologue';
@@ -483,7 +489,8 @@ export function PlayPage() {
     <div className="page page-play">
       <header className="topbar">
         <div className="tools">
-          <Link to="/" className="icon-btn" aria-label="返回书架" title="书架">
+          <Link to="/" className="icon-btn" aria-label="返回书架" title="书架"
+            aria-disabled={loading} onClick={(e) => { if (loading) e.preventDefault(); }}>
             <ChevronLeft />
           </Link>
           <button
@@ -502,7 +509,8 @@ export function PlayPage() {
         </h1>
         <div className="tools">
           <ReaderAppearance />
-          <Link to="/settings" className="icon-btn" aria-label="设定" title="设定">
+          <Link to="/settings" className="icon-btn" aria-label="设定" title="设定"
+            aria-disabled={loading} onClick={(e) => { if (loading) e.preventDefault(); }}>
             <Settings2 />
           </Link>
         </div>

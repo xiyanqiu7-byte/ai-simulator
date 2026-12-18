@@ -197,7 +197,6 @@ export function SettingsPage() {
               https://ai-simulator-sooty.vercel.app/
             </a>
             <br />
-            这是一个「模拟器阅读器」：把长规则玩法贴进来，按章节阅读、点选项推进——不用在聊天框里翻历史、也不容易把设定玩丢。
           </p>
           <ol className="guide-list">
             <li>
@@ -210,15 +209,15 @@ export function SettingsPage() {
             </li>
             <li>
               <strong>开新局</strong>
-              ：回大厅点「新建对局」→ 选模拟器。有的要先填人设提纲，有的由 AI 引导开局（欢迎语 /「开始游戏」等），按页面提示即可。首次开局会先把长规则精炼成短规则卡（同模拟器之后复用），对局时不再每轮塞全文。
+              ：在书架点「新建对局」，选模拟器并按提示填写人设或由 AI 引导。长规则在首次开局时精炼成规则卡，后续回合复用。
             </li>
             <li>
               <strong>边读边玩</strong>
-              ：正文像小说一样往下读；读完点底部「选项」，或自己写行动发送。生成新章节时尽量别锁屏、别切走。接戏靠摘要与连贯笔记；约每 5 章会再强调一次规则卡。
+              ：点右上角「Aa」切换皮肤或调整字号。读完点底部「选择我的行动」，也可以自己写。生成时尽量别锁屏或切走。
             </li>
             <li>
               <strong>翻以前的回合</strong>
-              ：左上「回合」可回看历史章节；看完点「回到最新」继续玩。
+              ：点左上角的列表图标打开回合目录，看完点「回到最新」继续玩。
             </li>
             <li>
               <strong>换手机 / 换浏览器</strong>
@@ -236,16 +235,18 @@ export function SettingsPage() {
             游玩需要使用你自己的 API（兼容 OpenAI 格式的接口均可）。
           </p>
           <div className="field">
-            <label>Base URL</label>
+            <label htmlFor="base-url">Base URL</label>
             <input
+              id="base-url"
               value={draft.baseUrl}
               onChange={(e) => setDraft({ ...draft, baseUrl: e.target.value })}
               placeholder="https://api.openai.com/v1"
             />
           </div>
           <div className="field">
-            <label>API Key</label>
+            <label htmlFor="api-key">API Key</label>
             <input
+              id="api-key"
               type="password"
               value={draft.apiKey}
               onChange={(e) => setDraft({ ...draft, apiKey: e.target.value })}
@@ -254,16 +255,18 @@ export function SettingsPage() {
             />
           </div>
           <div className="field">
-            <label>模型</label>
+            <label htmlFor="model">模型</label>
             <input
+              id="model"
               value={draft.model}
               onChange={(e) => setDraft({ ...draft, model: e.target.value })}
               placeholder="gpt-4o-mini"
             />
           </div>
           <div className="field">
-            <label>温度 ({draft.temperature})</label>
+            <label htmlFor="temperature">温度 ({draft.temperature})</label>
             <input
+              id="temperature"
               type="range"
               min={0}
               max={1.5}
@@ -331,11 +334,12 @@ export function SettingsPage() {
         <details className="card collapsible" id="import">
           <summary><FilePlus2 />导入模拟器</summary>
           <div className="field">
-            <label>粘贴完整规则 Markdown</label>
+            <label htmlFor="rules">粘贴完整规则 Markdown</label>
             <textarea
+              id="rules"
               value={importText}
               onChange={(e) => setImportText(e.target.value)}
-              placeholder="把嫂嫂模拟器等整份玩法贴进来…"
+              placeholder="在这里粘贴模拟器的世界观、角色与玩法…"
             />
           </div>
           <div className="row-actions">
@@ -410,8 +414,9 @@ export function SettingsPage() {
             <summary><UserRound />角色写入</summary>
             <p className="muted">当前存档：{activeSave.name}。人设修改从下一回合生效。</p>
             <div className="field">
-              <label>写入内容</label>
+              <label htmlFor="character-notes">写入内容</label>
               <textarea
+                id="character-notes"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
               />
@@ -523,8 +528,9 @@ export function SettingsPage() {
             />
           </div>
           <div className="field" style={{ marginTop: '0.75rem' }}>
-            <label>粘贴进度 JSON</label>
+            <label htmlFor="backup">粘贴进度 JSON</label>
             <textarea
+              id="backup"
               value={syncPaste}
               onChange={(e) => setSyncPaste(e.target.value)}
               placeholder="在此粘贴备份文本…"

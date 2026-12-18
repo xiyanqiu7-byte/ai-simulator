@@ -8,15 +8,16 @@ import type { SaveGame } from '../types';
 function position(save: SaveGame) {
   if (save.phase === 'setup') return '填写设定中';
   if (save.phase === 'prologue') return '待确认前置剧情';
-  return `第 ${save.turns.at(-1)?.index ?? 0} 回`;
+  const index = save.turns.at(-1)?.index;
+  return index ? `第 ${index} 回` : '序章';
 }
 
 export function HomePage() {
-  const { api, saves, packs, selectSave, removeSave } = useStore();
+  const { api, saves, packs, activeSave, selectSave, removeSave } = useStore();
   const nav = useNavigate();
   const [editing, setEditing] = useState(false);
   const ordered = [...saves].sort((a, b) => b.updatedAt - a.updatedAt);
-  const recent = ordered[0];
+  const recent = activeSave ?? ordered[0];
   function open(save: SaveGame) {
     selectSave(save.id);
     nav(save.phase === 'setup' ? '/setup' : '/play');
@@ -54,17 +55,17 @@ export function HomePage() {
             {recent && <button className="text-btn" onClick={() => setEditing(!editing)}>
               {editing ? '完成' : '管理'}
             </button>}
-            {(recent || packs.length > 0) && (
+            {recent && (
               <Link to="/new" className="text-btn"><Plus size={16} />新建对局</Link>
             )}
           </div>
         </div>
         {recent && (
           <div className="library">
-            {ordered.map((s, i) => (
+            {ordered.map((s) => (
               <div className="volume" key={s.id}>
                 <button className="save-item" onClick={() => open(s)}>
-                  <span className={`cover cover-${i % 4}`} aria-hidden="true" />
+                  <span className={`cover cover-${s.createdAt % 4}`} aria-hidden="true" />
                   <span className="book-copy">
                     <strong>{s.name}</strong>
                     <span>{s.packTitle}</span>

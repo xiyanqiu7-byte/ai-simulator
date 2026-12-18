@@ -31,16 +31,23 @@
   scrollbar-color: var(--border) transparent;
 }
 .chapter-head {
+  --art-height: clamp(208px,52vw,260px);
   display: flex;
   flex-direction: column;
   justify-content: end;
   position: relative;
   isolation: isolate;
-  min-height: clamp(216px,52vw,284px);
-  padding: 24px var(--pad) 0;
+  padding: calc(var(--art-height) - 72px) var(--pad) 0;
   margin: 0 calc(-1 * var(--pad)) 24px;
+}
+.chapter-head::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--art-height);
+  z-index: -1;
   background:
-    linear-gradient(0deg,var(--bg) 0%,#101a29d9 23%,transparent 51%,transparent 75%,var(--bg)),
+    linear-gradient(0deg,var(--bg) 0%,#101a29ed 28%,transparent 51%,transparent 75%,var(--bg)),
     var(--hero) 74% 64% / cover;
 }
 .chapter-head h2 {
@@ -50,11 +57,11 @@
 }
 .chapter-number, .ticket { display: none; }
 [data-theme='day'] .chapter-head {
-  min-height: 193px;
-  background: none;
+  padding-top: calc(var(--art-height) - 145px);
   overflow: hidden;
   border-top: 1px solid var(--border);
 }
+[data-theme='day'] .chapter-head::before { display: none; }
 [data-theme='day'] .chapter-number {
   display: block;
   color: var(--accent);
