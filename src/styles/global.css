@@ -130,7 +130,7 @@ textarea { resize: vertical; }
   letter-spacing: .06em;
   font-size: 20px;
 }
-.home-head h1 svg { color: var(--accent); }
+.home-head h1 img { border-radius: 22%; box-shadow: 0 2px 5px #0d0c2026; }
 .home-head .tools { margin-right: -8px; }
 .home-hero, .opening {
   position: relative;

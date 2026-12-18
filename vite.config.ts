@@ -8,10 +8,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: [
-        'favicon-32.png',
-        'apple-touch-icon.png',
-        'pwa-192.png',
-        'pwa-512.png',
+        'dream-*.png',
       ],
       manifest: {
         name: '模拟器阅读器',
@@ -24,13 +21,13 @@ export default defineConfig({
         start_url: '/',
         icons: [
           {
-            src: 'pwa-192.png',
+            src: 'dream-192.png',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: 'pwa-512.png',
+            src: 'dream-512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any',

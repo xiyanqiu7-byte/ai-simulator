@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, BookOpen, ChevronRight, CloudDownload, FilePlus2, KeyRound, Plus, Settings2, Trash2 } from 'lucide-react';
+import { ArrowRight, ChevronRight, CloudDownload, FilePlus2, KeyRound, Plus, Settings2, Trash2 } from 'lucide-react';
 import { ThemeToggle } from '../components/ReaderChrome';
 import { useStore } from '../store';
 import type { SaveGame } from '../types';
@@ -26,7 +26,7 @@ export function HomePage() {
   return (
     <div className="page page-home">
       <header className="home-head">
-        <h1><BookOpen />模拟器阅读器</h1>
+        <h1><img src="/dream-192.png" width="34" height="34" alt="" />模拟器阅读器</h1>
         <div className="tools">
           <ThemeToggle />
           <Link to="/settings" className="icon-btn" aria-label="设定" title="设定"><Settings2 /></Link>
