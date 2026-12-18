@@ -1,3 +1,11 @@
+/* Fixed labels only. Dynamic book titles and prose use the original ranges. */
+@font-face {
+  font-family: 'Reader Titles';
+  src: url('/fonts/reader-titles.woff2') format('woff2');
+  font-weight: 700;
+  font-display: fallback;
+}
+
 :root {
   color-scheme: dark;
   --bg: #101a29;
@@ -10,12 +18,20 @@
   --border: #a2b6d333;
   --danger: #ffa4a4;
   --hero: url('../assets/harbour.svg');
-  --font-story: 'LXGW WenKai', 'Songti SC', STSong, serif;
+  --font-fallback: 'Songti SC', STSong, serif;
+  --font-story: 'LXGW WenKai', var(--font-fallback);
+  --font-label: 'Reader Titles', var(--font-fallback);
   --latin: Baskerville, 'Iowan Old Style', Georgia, serif;
   --pad: clamp(20px, 5.9vw, 44px);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
+
+/* Reserve the normal line boxes. Slow connections get readable text after 350 ms. */
+:root[data-fonts='pending'] :is(.has-books h2, .book-copy strong, .opening h2, .page-play h1, .chapter-head h2, .prose) {
+  opacity: 0;
+}
+:root[data-fonts='fallback'] { --font-story: var(--font-fallback); }
 
 [data-theme='day'] {
   color-scheme: light;
@@ -48,6 +64,8 @@ h1, h2, h3 {
   overflow-wrap: anywhere;
 }
 h1, h2 { font-size: 22px; }
+.home-head h1, .home-hero:not(.has-books) h2, .section-title h2,
+.page:not(.page-play) .topbar h1, .settings h2 { font-family: var(--font-label); }
 h3 { font-size: 19px; }
 button, input, textarea, select { color: inherit; font: inherit; min-width: 0; }
 button, a { touch-action: manipulation; }
@@ -229,7 +247,7 @@ textarea { resize: vertical; }
   gap: 14px;
   padding: 22px 0;
   color: var(--text);
-  font: bold 18px/1.7 var(--font-story);
+  font: bold 18px/1.7 var(--font-label);
 }
 .quick-links a > svg:first-child { color: var(--accent); width: 21px; }
 .quick-links a > svg:last-child { width: 17px; margin-left: auto; color: var(--text-muted); }
@@ -289,7 +307,7 @@ textarea { resize: vertical; }
   align-items: center;
   gap: 14px;
   padding: 18px 4px;
-  font: bold 18px/1.5 var(--font-story);
+  font: bold 18px/1.5 var(--font-label);
   list-style: none;
 }
 .collapsible > summary::-webkit-details-marker { display: none; }

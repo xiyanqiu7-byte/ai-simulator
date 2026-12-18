@@ -10,7 +10,16 @@ export default defineConfig({
       includeAssets: [
         'dream-*.png',
         'covers/*.webp',
+        'fonts/reader-titles.woff2',
       ],
+      workbox: {
+        runtimeCaching: [{
+          // Only cache the hashed WenKai ranges this reader actually used.
+          urlPattern: /\/assets\/lxgwwenkai-[^/]+\.woff2$/,
+          handler: 'CacheFirst',
+          options: { cacheName: 'reader-wenkai', expiration: { maxEntries: 96 } },
+        }],
+      },
       manifest: {
         name: '模拟器阅读器',
         short_name: '模拟器',

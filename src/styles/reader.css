@@ -132,7 +132,7 @@
   color: var(--accent);
   min-height: 52px;
   width: 100%;
-  font: bold 17px var(--font-story);
+  font: bold 17px var(--font-label);
   letter-spacing: .08em;
   background: var(--bg);
 }
