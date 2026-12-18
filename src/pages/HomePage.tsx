@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, ChevronRight, CloudDownload, FilePlus2, KeyRound, Plus, Settings2, Trash2 } from 'lucide-react';
+import { CoverPicker } from '../components/CoverPicker';
 import { ThemeToggle } from '../components/ReaderChrome';
 import { useStore } from '../store';
 import type { SaveGame } from '../types';
@@ -16,6 +17,7 @@ export function HomePage() {
   const { api, saves, packs, activeSave, selectSave, removeSave } = useStore();
   const nav = useNavigate();
   const [editing, setEditing] = useState(false);
+  const [choosing, setChoosing] = useState<SaveGame | null>(null);
   const ordered = [...saves].sort((a, b) => b.updatedAt - a.updatedAt);
   const recent = activeSave ?? ordered[0];
   function open(save: SaveGame) {
@@ -33,7 +35,7 @@ export function HomePage() {
         </div>
       </header>
 
-      <section className="home-hero">
+      <section className={`home-hero${recent ? ' has-books' : ''}`}>
         <div className="hero-copy">
           <div className="kicker">{recent ? `上次读到 · ${position(recent)}` : '序章'}</div>
           <h2>{recent?.name ?? '故事的第一页'}</h2>
@@ -64,8 +66,13 @@ export function HomePage() {
           <div className="library">
             {ordered.map((s) => (
               <div className="volume" key={s.id}>
-                <button className="save-item" onClick={() => open(s)}>
-                  <span className={`cover cover-${s.createdAt % 4}`} aria-hidden="true" />
+                <button className="save-item" title={`${s.name} · ${s.packTitle}`}
+                  aria-label={editing ? `换封面 ${s.name}` : `${s.name} · ${s.packTitle} · ${position(s)}`}
+                  onClick={() => editing ? setChoosing(s) : open(s)}>
+                  <span className="cover">
+                    <img src={`/covers/${s.coverId}.webp`} loading="lazy" alt="" />
+                    {editing && <span>换封面</span>}
+                  </span>
                   <span className="book-copy">
                     <strong>{s.name}</strong>
                     <span>{s.packTitle}</span>
@@ -74,7 +81,10 @@ export function HomePage() {
                 </button>
                 {editing && <button className="icon-btn danger" aria-label={`删除存档 ${s.name}`}
                   onClick={() => {
-                    if (confirm(`删除存档「${s.name}」？`)) removeSave(s.id);
+                    if (confirm(`删除存档「${s.name}」？`)) {
+                      removeSave(s.id);
+                      if (ordered.length === 1) setEditing(false);
+                    }
                   }}><Trash2 /></button>}
               </div>
             ))}
@@ -92,6 +102,7 @@ export function HomePage() {
           </Link>
         </nav>
       </main>
+      {choosing && <CoverPicker save={choosing} onClose={() => setChoosing(null)} />}
     </div>
   );
 }

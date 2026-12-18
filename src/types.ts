@@ -63,6 +63,7 @@ export type GamePhase = 'setup' | 'prologue' | 'playing';
 export interface SaveGame {
   id: string;
   name: string;
+  coverId?: string;
   packId: string;
   packTitle: string;
   packRules: string;

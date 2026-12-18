@@ -9,6 +9,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: [
         'dream-*.png',
+        'covers/*.webp',
       ],
       manifest: {
         name: '模拟器阅读器',

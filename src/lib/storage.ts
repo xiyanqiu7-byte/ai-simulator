@@ -12,6 +12,7 @@ import {
   STORAGE_KEYS,
 } from '../types';
 import { analyzePackRules, inferPackTitle } from './pack';
+import { withCovers } from './covers';
 
 function readJson<T>(key: string, fallback: T): T {
   try {
@@ -146,6 +147,7 @@ export function loadSaves(): SaveGame[] {
     dirty = true;
     return normalizeSave(s);
   });
+  withCovers(migrated);
   if (dirty) saveSaves(migrated);
   return migrated;
 }

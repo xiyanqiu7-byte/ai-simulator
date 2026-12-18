@@ -10,6 +10,7 @@ import {
   getLastChatTiming,
 } from '../lib/api';
 import { parseAnyTurn, toTurn, mergeContinuityNotes } from '../lib/parseTurn';
+import { pickCover } from '../lib/covers';
 import { useStore } from '../store';
 import type { SaveGame, SetupMode } from '../types';
 
@@ -66,10 +67,12 @@ export function NewGamePage() {
           <Link to="/settings#import" className="text-btn"><Plus size={16} />导入</Link>
         </div>
         <div className="pack-list">
-          {packs.map((p, i) => (
+          {packs.map(p => (
             <button key={p.id} className="save-item" aria-pressed={packId === p.id}
               onClick={() => setPackId(p.id)}>
-              <span className={`cover cover-${i % 4}`} aria-hidden="true" />
+              <span className="cover">
+                <img src={`/covers/${pickCover(p.title)}.webp`} alt="" loading="lazy" />
+              </span>
               <span className="book-copy">
                 <strong>{p.title}</strong>
                 <small>{p.setupMode === 'guided' ? 'AI 引导开局' : '填写角色设定'}</small>

@@ -17,6 +17,7 @@ import {
   saveApiSettings,
   savePacks,
   savePlayerPrefs,
+  saveSaves,
   setActiveSaveId,
   upsertSave,
 } from './lib/storage';
@@ -36,6 +37,7 @@ interface Store {
   refresh: () => void;
   selectSave: (id: string | null) => void;
   persistSave: (save: SaveGame) => void;
+  setCover: (id: string, coverId: string) => void;
   removeSave: (id: string) => void;
 }
 
@@ -109,6 +111,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setActiveId(save.id);
   }, []);
 
+  const setCover = useCallback((id: string, coverId: string) => {
+    // A cover change isn't reading progress: preserve activeId and updatedAt.
+    const next = loadSaves().map(s => s.id === id ? { ...s, coverId } : s);
+    saveSaves(next);
+    setSaves(next);
+  }, []);
+
   const removeSave = useCallback((id: string) => {
     deleteSave(id);
     setSaves(loadSaves());
@@ -136,6 +145,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       refresh,
       selectSave,
       persistSave,
+      setCover,
       removeSave,
     }),
     [
@@ -153,6 +163,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       refresh,
       selectSave,
       persistSave,
+      setCover,
       removeSave,
     ],
   );
